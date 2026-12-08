@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Roman Heart Pixel [37889, 9709]</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/openseadragon.min.js"></script>
@@ -34,40 +35,68 @@
     const X = 37889, Y = 9709;
     const TILES_URL = "https://your-pixel-in-roman.sciencecloud.nasa.gov/images/carina_FINAL_8bit_18Nov26_files/";
 
-    const viewer = OpenSeadragon({
-      id: "viewer",
-      prefixUrl: "https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/images/",
-      showNavigationControl: false,
-      imageSmoothingEnabled: false,
-      maxZoomPixelRatio: 20,
-      tileSources: {
-        Image: {
-          xmlns: "http://schemas.microsoft.com/deepzoom/2008",
-          Url: TILES_URL,
-          Format: "jpg",
-          Overlap: "1",
-          TileSize: "254",
-          Size: {
-            Width: "45680",
-            Height: "28406"
+    async function detectFormat() {
+      for (const ext of ["jpg", "png", "webp"]) {
+        try {
+          const res = await fetch(`${TILES_URL}16/148_37.${ext}`, { method: "HEAD", mode: "no-cors" });
+          return ext;
+        } catch (e) {}
+      }
+      return "jpg";
+    }
+
+    (async () => {
+      // Probamos carga de imagen real para detectar si es jpg, png o webp
+      const ext = await new Promise((resolve) => {
+        const candidates = ["jpg", "png", "webp"];
+        let idx = 0;
+        const testNext = () => {
+          if (idx >= candidates.length) return resolve("jpg");
+          const current = candidates[idx++];
+          const img = new Image();
+          img.referrerPolicy = "no-referrer";
+          img.onload = () => resolve(current);
+          img.onerror = testNext;
+          img.src = `${TILES_URL}16/148_37.${current}`;
+        };
+        testNext();
+      });
+
+      const viewer = OpenSeadragon({
+        id: "viewer",
+        prefixUrl: "https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/images/",
+        showNavigationControl: false,
+        imageSmoothingEnabled: false,
+        maxZoomPixelRatio: 20,
+        tileSources: {
+          Image: {
+            xmlns: "http://schemas.microsoft.com/deepzoom/2008",
+            Url: TILES_URL,
+            Format: ext,
+            Overlap: "1",
+            TileSize: "254",
+            Size: {
+              Width: "45680",
+              Height: "28406"
+            }
           }
         }
-      }
-    });
+      });
 
-    viewer.addHandler("open", () => {
-      const vp = viewer.viewport;
-      const border = document.createElement("div");
-      border.className = "your-pixel-border";
+      viewer.addHandler("open", () => {
+        const vp = viewer.viewport;
+        const border = document.createElement("div");
+        border.className = "your-pixel-border";
 
-      const label = document.createElement("div");
-      label.className = "your-pixel-label";
-      label.innerHTML = `<b>Your Pixel (Custom Heart)</b><br>Coordinates: [${X}, ${Y}]<br>Color: RGB(22, 9, 10) (#16090A)`;
+        const label = document.createElement("div");
+        label.className = "your-pixel-label";
+        label.innerHTML = `<b>Your Pixel (Custom Heart)</b><br>Coordinates: [${X}, ${Y}]<br>Color: RGB(22, 9, 10) (#16090A)`;
 
-      viewer.addOverlay(border, vp.imageToViewportRectangle(X, Y, 1, 1));
-      viewer.addOverlay(label, vp.imageToViewportCoordinates(X, Y + 1));
-      vp.fitBounds(vp.imageToViewportRectangle(X - 18, Y - 18, 37, 37), true);
-    });
+        viewer.addOverlay(border, vp.imageToViewportRectangle(X, Y, 1, 1));
+        viewer.addOverlay(label, vp.imageToViewportCoordinates(X, Y + 1));
+        vp.fitBounds(vp.imageToViewportRectangle(X - 18, Y - 18, 37, 37), true);
+      });
+    })();
   </script>
 </body>
 </html>
