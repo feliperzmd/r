@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Roman Heart Pixel [37889, 9709]</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/openseadragon.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #viewer { width: 100%; height: 100%; background: #05070d; overflow: hidden; font-family: monospace; }
+    .your-pixel-border {
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px #d982ff, inset 0 0 6px #d982ff;
+      pointer-events: none;
+    }
+    .your-pixel-label {
+      background: rgba(10, 12, 20, 0.88);
+      color: #ffffff;
+      border: 1px solid rgba(217, 130, 255, 0.6);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: nowrap;
+      margin-top: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewer"></div>
+  <script>
+    const X = 37889, Y = 9709;
+    const BASE = "https://your-pixel-in-roman.sciencecloud.nasa.gov/";
+
+    const viewer = OpenSeadragon({
+      id: "viewer",
+      prefixUrl: "https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/images/",
+      tileSources: BASE + "images/carina_FINAL_8bit_18Nov26.dzi",
+      showNavigationControl: false,
+      imageSmoothingEnabled: false,
+      maxZoomPixelRatio: 20
+    });
+
+    viewer.addHandler("open", async () => {
+      const vp = viewer.viewport;
+      const border = document.createElement("div");
+      border.className = "your-pixel-border";
+
+      const label = document.createElement("div");
+      label.className = "your-pixel-label";
+      label.innerHTML = `<b>Your Pixel (Custom Heart)</b><br>Coordinates: [${X}, ${Y}]<br>Color: RGB(22, 9, 10) (#16090A)`;
+
+      viewer.addOverlay(border, vp.imageToViewportRectangle(X, Y, 1, 1));
+      viewer.addOverlay(label, vp.imageToViewportCoordinates(X, Y + 1));
+      vp.fitBounds(vp.imageToViewportRectangle(X - 22, Y - 22, 45, 45), true);
+    });
+  </script>
+</body>
+</html>
